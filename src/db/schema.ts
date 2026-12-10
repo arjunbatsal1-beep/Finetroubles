@@ -10,6 +10,7 @@ import {
   uniqueIndex,
   index,
   check,
+  jsonb,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -239,6 +240,49 @@ export const donationsAndGifts = pgTable("donations_and_gifts", {
   kind: text("kind").notNull().default("donation"), // 'donation' | 'gift_card'
   amountCents: integer("amount_cents").notNull(),
   note: text("note").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Mirrors the live app's admin_settings: payment methods + marketplace switches. */
+export const adminSettings = pgTable("admin_settings", {
+  id: serial("id").primaryKey(),
+  settingKey: text("setting_key").notNull().default("main"),
+  methods: jsonb("methods").notNull().default([]),
+  marketplacePaymentsEnabled: boolean("marketplace_payments_enabled").notNull().default(true),
+  marketplaceShowMethods: boolean("marketplace_show_methods").notNull().default(true),
+  marketplacePaymentInstructions: text("marketplace_payment_instructions").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Marketplace spaces that verified members can rent ($32/month by default). */
+export const marketplaceSpaces = pgTable("marketplace_spaces", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  location: text("location").notNull().default(""),
+  priceCents: integer("price_cents").notNull().default(3200),
+  imageUrl: text("image_url").notNull().default("/images/post-studio.jpg"),
+  status: text("status").notNull().default("available"), // available | rented
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** A member asking to rent a space. Creates an admin notification. */
+export const spaceRentRequests = pgTable("space_rent_requests", {
+  id: serial("id").primaryKey(),
+  spaceId: text("space_id")
+    .notNull()
+    .references(() => marketplaceSpaces.id, { onDelete: "cascade" }),
+  requesterId: text("requester_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  requesterName: text("requester_name").notNull(),
+  paymentMethod: text("payment_method").notNull(),
+  months: integer("months").notNull().default(1),
+  amountCents: integer("amount_cents").notNull(),
+  status: text("status").notNull().default("pending"), // pending | approved | paid
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

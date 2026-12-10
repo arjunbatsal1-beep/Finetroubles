@@ -4,6 +4,10 @@ import { db } from "@/db";
 import { marketplaceListings, users } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { ensureMarketplaceCatalog } from "@/lib/marketplace-catalog";
+import {
+  ensureMarketplaceSpaces,
+  getMarketplaceAdminData,
+} from "@/lib/marketplace-admin";
 import { getCurrentUser } from "@/lib/auth";
 import { MarketplacePage, type MarketProduct } from "@/components/marketplace/MarketplacePage";
 import type { CurrencyCode } from "@/lib/i18n";
@@ -19,6 +23,7 @@ export const metadata = {
 export default async function MarketplaceRoute() {
   await ensureSeeded();
   await ensureMarketplaceCatalog();
+  await ensureMarketplaceSpaces();
 
   const viewer = await getCurrentUser();
   const currency = ((viewer?.preferredCurrency as CurrencyCode) ?? "USD") as CurrencyCode;
@@ -47,5 +52,17 @@ export default async function MarketplaceRoute() {
       };
     });
 
-  return <MarketplacePage products={products} currency={currency} />;
+  const adminData = await getMarketplaceAdminData();
+
+  return (
+    <MarketplacePage
+      products={products}
+      currency={currency}
+      paymentMethods={adminData.methods}
+      spaces={adminData.spaces}
+      instructions={adminData.instructions}
+      paymentsEnabled={adminData.paymentsEnabled}
+      showMethods={adminData.showMethods}
+    />
+  );
 }

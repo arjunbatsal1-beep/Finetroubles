@@ -1111,7 +1111,7 @@ function WorkspaceShell({
               onChangeTheme={(nextTheme) => onSavePreference({ preferredTheme: nextTheme })}
             />
           ) : (
-            <AdminAndMapView members={members} />
+            <AdminAndMapView members={members} currency={currency} />
           )}
         </main>
 

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
+  CreditCard,
   Search,
   ShieldCheck,
   ShoppingBag,
@@ -12,7 +13,9 @@ import {
   Truck,
 } from "lucide-react";
 import { CartDrawer, type CartItem } from "./CartDrawer";
+import { RentSpaceModal, type RentableSpace } from "./RentSpaceModal";
 import { formatMoney, type CurrencyCode } from "@/lib/i18n";
+import type { PaymentMethod } from "@/lib/marketplace-admin";
 
 export type MarketProduct = {
   id: string;
@@ -44,10 +47,21 @@ function readStoredCart(): StoredLine[] {
 export function MarketplacePage({
   products,
   currency,
+  paymentMethods,
+  spaces,
+  instructions,
+  paymentsEnabled,
+  showMethods,
 }: {
   products: MarketProduct[];
   currency: CurrencyCode;
+  paymentMethods: PaymentMethod[];
+  spaces: RentableSpace[];
+  instructions: string;
+  paymentsEnabled: boolean;
+  showMethods: boolean;
 }) {
+  const [rentOpen, setRentOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("All");
   const [sort, setSort] = useState<"featured" | "price-asc" | "price-desc" | "name">("featured");
@@ -196,6 +210,7 @@ export function MarketplacePage({
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={() => setRentOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
             >
               <Store className="h-3.5 w-3.5" />
@@ -211,6 +226,80 @@ export function MarketplacePage({
             </span>
           </div>
         </section>
+
+        {/* payment methods — read from admin_settings, like the live app */}
+        {showMethods && paymentMethods.length > 0 && (
+          <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-bold text-slate-900">Payment methods</h2>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  paymentsEnabled
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-700"
+                }`}
+              >
+                {paymentsEnabled ? "Payments open" : "Payments paused"}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {paymentMethods.map((method) => (
+                <div
+                  key={method.id}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"
+                >
+                  <CreditCard className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-slate-900">{method.label}</p>
+                    {method.detail ? (
+                      <p className="truncate text-[10px] text-slate-500">{method.detail}</p>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {instructions ? (
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">{instructions}</p>
+            ) : null}
+          </section>
+        )}
+
+        {/* rentable spaces */}
+        {spaces.length > 0 && (
+          <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-xs font-bold text-slate-900">Marketplace Spaces for rent</h2>
+              <button
+                type="button"
+                onClick={() => setRentOpen(true)}
+                className="text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                Rent one
+              </button>
+            </div>
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+              {spaces.map((space) => (
+                <div
+                  key={space.id}
+                  className="w-56 shrink-0 overflow-hidden rounded-xl border border-slate-200"
+                >
+                  <img
+                    src={space.imageUrl}
+                    alt={space.title}
+                    className="h-20 w-full object-cover"
+                  />
+                  <div className="p-2">
+                    <p className="truncate text-[11px] font-bold text-slate-900">{space.title}</p>
+                    <p className="truncate text-[10px] text-slate-500">{space.location}</p>
+                    <p className="mt-1 text-[11px] font-extrabold tabular-nums text-slate-900">
+                      {formatMoney(space.priceCents, currency)}/month
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* filters */}
         <section className="mb-4 space-y-3">
@@ -324,6 +413,16 @@ export function MarketplacePage({
           </div>
         )}
       </main>
+
+      <RentSpaceModal
+        open={rentOpen}
+        spaces={spaces}
+        methods={paymentMethods}
+        instructions={instructions}
+        paymentsEnabled={paymentsEnabled}
+        currency={currency}
+        onClose={() => setRentOpen(false)}
+      />
 
       {/* the cart never grows the page — it is its own fixed layer */}
       <CartDrawer

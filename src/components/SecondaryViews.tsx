@@ -39,6 +39,7 @@ import { FollowButton } from "./FollowButton";
 import { RoleBadge } from "./RoleBadge";
 import { BrandMark } from "./BrandMark";
 import { FollowIntegrityPanel } from "./FollowIntegrityPanel";
+import { RentRequestsPanel } from "./marketplace/RentRequestsPanel";
 import { useFollow } from "./FollowProvider";
 
 export function PeopleDirectoryView({
@@ -952,7 +953,13 @@ export function StudioAndThemesView({
   );
 }
 
-export function AdminAndMapView({ members }: { members: SafeUser[] }) {
+export function AdminAndMapView({
+  members,
+  currency,
+}: {
+  members: SafeUser[];
+  currency: CurrencyCode;
+}) {
   const staff = members.filter((m) => m.role === "admin" || m.role === "moderator");
   const pins = [
     { city: "Austin", x: 24, y: 45, count: 14 },
@@ -966,6 +973,8 @@ export function AdminAndMapView({ members }: { members: SafeUser[] }) {
   return (
     <div className="space-y-4">
       <FollowIntegrityPanel members={members} />
+
+      <RentRequestsPanel currency={currency} />
 
       <div className="ft-card rounded-2xl p-5 space-y-3">
         <div className="flex items-center justify-between">

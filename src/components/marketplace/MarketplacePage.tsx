@@ -179,25 +179,33 @@ export function MarketplacePage({
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pt-5">
-        {/* hero */}
+        {/* hero — same wording as the live app */}
         <section className="mb-5 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-emerald-50 p-5">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
             <ShieldCheck className="h-3 w-3" />
-            <span>Verified sellers only</span>
+            <span>Verified Shops. Human-Confirmed Deals.</span>
           </div>
           <h1 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-            Shop from creators you follow
+            Finetroubles Marketplace
           </h1>
           <p className="mt-1 max-w-xl text-xs text-slate-600">
-            Handmade goods, small-batch apparel and analog gear from verified members. Sellers rent
-            their space for {formatMoney(3200, currency)}/month.
+            Only verified members can own a Marketplace Space ({formatMoney(3200, currency)}
+            /month). Default currency is USD with live currency conversion at checkout.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
-            <span className="inline-flex items-center gap-1">
+
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
+            >
+              <Store className="h-3.5 w-3.5" />
+              <span>Own a Marketplace Space ({formatMoney(3200, currency)}/mo)</span>
+            </button>
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
               <Truck className="h-3.5 w-3.5 text-[#2563EB]" />
               Free shipping over {formatMoney(5000, currency)}
             </span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
               <BadgeCheck className="h-3.5 w-3.5 text-emerald-500" />
               Every seller is verified
             </span>

@@ -51,7 +51,7 @@ import { PostCard } from "./PostCard";
 import { FollowListModal } from "./FollowListModal";
 import { FollowIntegrityPanel } from "./FollowIntegrityPanel";
 import { AuthModal } from "./AuthModal";
-import { VanessaAssistant } from "./assistant/VanessaAssistant";
+import { FlowyAssistant } from "./assistant/FlowyAssistant";
 import {
   AdminAndMapView,
   GiftsView,
@@ -791,10 +791,11 @@ function WorkspaceShell({
                         type="button"
                         onClick={() => setNotifOpen(false)}
                         aria-label="Close notifications"
-                        title="Close"
-                        className="flex h-7 w-7 items-center justify-center rounded-full ft-ink-muted transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                        title="Close notifications"
+                        className="inline-flex h-7 items-center gap-1 rounded-full border ft-border bg-white px-2.5 text-[10px] font-bold ft-ink-secondary transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                       >
-                        <X className="h-4 w-4" />
+                        <X className="h-3.5 w-3.5" />
+                        <span>Close</span>
                       </button>
                     </div>
                   </div>
@@ -1349,7 +1350,7 @@ function WorkspaceShell({
         ))}
       </nav>
 
-      <VanessaAssistant viewer={viewer} onNavigate={(v) => setView(v as NavView)} />
+      <FlowyAssistant viewer={viewer} onNavigate={(v) => setView(v as NavView)} />
 
       {/* Story Lightbox Modal */}
       {activeStory ? (

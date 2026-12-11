@@ -199,6 +199,10 @@ export function FlowyWidget() {
         setBotPitch(Number(p?.pitch) || 1.1);
         setBotSpeed(Number(p?.speed) || 1);
         setBotPitch(Number(p?.pitch) || 1.1);
+        setBotSpeed(Number(p?.speed) || 1);
+        setBotPitch(Number(p?.pitch) || 1.1);
+        setBotSpeed(Number(p?.speed) || 1);
+        setBotPitch(Number(p?.pitch) || 1.1);
         if (d?.config?.welcomeGreeting) setWelcomeGreeting(d.config.welcomeGreeting);
       })
       .catch(() => undefined);

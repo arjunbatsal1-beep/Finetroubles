@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -302,6 +302,28 @@ function WorkspaceShell({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  // Close the notifications dropdown when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (event: MouseEvent | TouchEvent) => {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNotifOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [notifOpen]);
   const [activeStory, setActiveStory] = useState<StoryDTO | null>(null);
   const [followModal, setFollowModal] = useState<{
     userId: string;
@@ -309,6 +331,20 @@ function WorkspaceShell({
     tab: "followers" | "following";
   } | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string>("usr-vanessa");
+
+  // A profile page can ask the app to open a chat with a specific member.
+  useEffect(() => {
+    try {
+      const peer = window.localStorage.getItem("ft-open-chat");
+      if (peer) {
+        window.localStorage.removeItem("ft-open-chat");
+        setChatPeerId(peer);
+        setView("messages");
+      }
+    } catch {
+      /* localStorage unavailable */
+    }
+  }, []);
   const [showTestDrawer, setShowTestDrawer] = useState(false);
 
   // Composer state
@@ -709,31 +745,61 @@ function WorkspaceShell({
               ))}
             </select>
 
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => void markNotificationsRead()}
-                aria-label="Notifications"
-                className="relative w-9 h-9 rounded-full border ft-border ft-surface-muted flex items-center justify-center ft-ink-secondary hover:text-[#2563EB] cursor-pointer"
+                aria-label={notifOpen ? "Close notifications" : "Open notifications"}
+                aria-expanded={notifOpen}
+                className={`relative w-9 h-9 rounded-full border ft-surface-muted flex items-center justify-center transition cursor-pointer ${
+                  notifOpen
+                    ? "border-blue-300 bg-blue-50 text-[#2563EB]"
+                    : "ft-border ft-ink-secondary hover:text-[#2563EB]"
+                }`}
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 ? (
                   <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white" />
                 ) : null}
               </button>
+
               {notifOpen ? (
-                <div className="absolute right-0 top-11 w-80 ft-card rounded-2xl shadow-xl overflow-hidden z-40">
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b ft-border">
-                    <span className="text-xs font-bold ft-ink">Notifications</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotifOpen(false)}
-                      className="ft-ink-muted hover:ft-ink cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                <div
+                  role="dialog"
+                  aria-label="Notifications"
+                  className="absolute right-0 top-11 w-[min(20rem,calc(100vw-1.5rem))] ft-card rounded-2xl shadow-xl overflow-hidden z-40"
+                >
+                  <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b ft-border">
+                    <div>
+                      <span className="block text-xs font-bold ft-ink">Notifications</span>
+                      <span className="block text-[10px] ft-ink-muted">
+                        {unreadCount > 0 ? `${unreadCount} new` : "All caught up"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      {unreadCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => void markNotificationsRead()}
+                          className="rounded-full px-2 py-1 text-[10px] font-semibold text-[#2563EB] transition hover:bg-blue-50 cursor-pointer"
+                        >
+                          Mark all read
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => setNotifOpen(false)}
+                        aria-label="Close notifications"
+                        title="Close"
+                        className="flex h-7 w-7 items-center justify-center rounded-full ft-ink-muted transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y ft-border">
+
+                  <div className="max-h-72 overflow-y-auto overscroll-contain divide-y ft-border">
                     {notifications.length === 0 ? (
                       <div className="p-6 text-center text-xs ft-ink-muted">No alerts yet.</div>
                     ) : (
@@ -750,10 +816,22 @@ function WorkspaceShell({
                               {formatRelativeTime(n.createdAt)}
                             </span>
                           </div>
+                          {!n.isRead && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />}
                         </div>
                       ))
                     )}
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen(false);
+                      setView("messages");
+                    }}
+                    className="block w-full border-t ft-border px-4 py-2.5 text-center text-[11px] font-semibold ft-ink-secondary transition hover:bg-slate-50 cursor-pointer"
+                  >
+                    Open messages
+                  </button>
                 </div>
               ) : null}
             </div>

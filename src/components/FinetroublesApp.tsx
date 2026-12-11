@@ -51,6 +51,7 @@ import { PostCard } from "./PostCard";
 import { FollowListModal } from "./FollowListModal";
 import { FollowIntegrityPanel } from "./FollowIntegrityPanel";
 import { AuthModal } from "./AuthModal";
+import { VanessaAssistant } from "./assistant/VanessaAssistant";
 import {
   AdminAndMapView,
   GiftsView,
@@ -1269,6 +1270,8 @@ function WorkspaceShell({
           </button>
         ))}
       </nav>
+
+      <VanessaAssistant viewer={viewer} onNavigate={(v) => setView(v as NavView)} />
 
       {/* Story Lightbox Modal */}
       {activeStory ? (

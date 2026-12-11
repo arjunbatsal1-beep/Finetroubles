@@ -55,12 +55,13 @@ import {
   AdminAndMapView,
   GiftsView,
   GroupsView,
-  MarketplaceView,
   MessagesView,
   PeopleDirectoryView,
   ReelsView,
   StudioAndThemesView,
 } from "./SecondaryViews";
+import { MarketplaceExperience } from "./marketplace/MarketplaceExperience";
+import { FlowyWidget } from "./flowy/FlowyWidget";
 
 type NavView =
   | "feed"
@@ -236,6 +237,8 @@ export function FinetroublesApp({ initialData }: { initialData: BootstrapPayload
           <span className="truncate">{toast.message}</span>
         </div>
       ) : null}
+      {/* Flowy — additive voice-first AI concierge (alongside Vanessa & Finetroubles) */}
+      <FlowyWidget />
     </FollowProvider>
   );
 }
@@ -727,9 +730,11 @@ function WorkspaceShell({
                     <button
                       type="button"
                       onClick={() => setNotifOpen(false)}
-                      className="ft-ink-muted hover:ft-ink cursor-pointer"
+                      aria-label="Close notifications"
+                      title="Close"
+                      className="grid h-8 w-8 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 active:scale-90 cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="max-h-72 overflow-y-auto divide-y ft-border">
@@ -1087,13 +1092,7 @@ function WorkspaceShell({
           ) : view === "reels" ? (
             <ReelsView posts={posts} onReact={(id, tp) => void handleReact(id, tp)} />
           ) : view === "marketplace" ? (
-            <MarketplaceView
-              listings={listings}
-              subscription={subscription}
-              currency={currency}
-              onToggleSubscription={handleToggleSubscription}
-              onCreateListing={handleCreateListing}
-            />
+            <MarketplaceExperience currency={currency} />
           ) : view === "groups" ? (
             <GroupsView groups={groups} onToggleGroup={handleToggleGroup} />
           ) : view === "messages" ? (

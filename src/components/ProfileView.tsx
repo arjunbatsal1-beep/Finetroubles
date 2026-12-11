@@ -136,7 +136,7 @@ function ProfileInner({
   const followingCount = getFollowingCount(profile.id, profile.followingCount);
 
   return (
-    <div className="min-h-screen pb-12">
+    <div className="ftv2-profile min-h-screen pb-12">
       <header
         className="sticky top-0 z-30 h-14 border-b ft-border backdrop-blur-md"
         style={{ backgroundColor: "var(--ft-header)" }}
@@ -156,20 +156,21 @@ function ProfileInner({
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pt-5 space-y-5">
-        <section className="ft-card rounded-2xl overflow-hidden">
-          <div className="h-44 sm:h-52 bg-slate-200 relative">
+        <section className="ft-card ftv2-hero overflow-hidden rounded-[26px] ring-1 ring-slate-900/5 shadow-[0_28px_70px_-34px_rgba(15,23,42,0.45)]">
+          <div className="relative h-48 bg-slate-200 sm:h-60">
             <img
               src={profile.coverUrl}
               alt={`${profile.displayName} cover`}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
             />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-900/10 to-transparent" />
           </div>
-          <div className="px-5 pb-5">
-            <div className="flex flex-wrap items-end justify-between gap-3 -mt-12 mb-3 relative z-10">
+          <div className="px-5 pb-5 sm:px-6">
+            <div className="relative z-10 -mt-14 mb-3 flex flex-wrap items-end justify-between gap-3 sm:-mt-16">
               <img
                 src={profile.avatarUrl}
                 alt={profile.displayName}
-                className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                className="h-28 w-28 rounded-full border-[5px] border-white bg-white object-cover shadow-[0_16px_38px_-12px_rgba(15,23,42,0.5)] sm:h-[7.5rem] sm:w-[7.5rem]"
               />
               <FollowButton
                 targetId={profile.id}
@@ -181,7 +182,7 @@ function ProfileInner({
 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-extrabold ft-ink">{profile.displayName}</h1>
+                <h1 className="text-[26px] font-black leading-tight tracking-tight ft-ink sm:text-[30px]">{profile.displayName}</h1>
                 <RoleBadge isVerified={profile.isVerified} role={profile.role} showText />
                 {profile.hasStorefront ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
@@ -199,54 +200,60 @@ function ProfileInner({
               </div>
               <p className="text-sm ft-ink-secondary pt-1">{profile.bio}</p>
 
-              <div className="flex items-center gap-5 pt-3 text-sm">
+              <div className="mt-4 grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setTab("posts")}
+                  className="group rounded-2xl bg-slate-50 px-2 py-3 text-center ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:bg-blue-50/70 hover:ring-blue-200 cursor-pointer"
+                >
+                  <p className="text-lg font-black leading-none ft-ink tabular-nums sm:text-xl">{posts.length}</p>
+                  <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 transition group-hover:text-[#2563EB]">Posts</p>
+                </button>
                 <button
                   type="button"
                   onClick={() => setModalTab("following")}
-                  className="hover:underline cursor-pointer tabular-nums"
+                  className="group rounded-2xl bg-slate-50 px-2 py-3 text-center ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:bg-blue-50/70 hover:ring-blue-200 cursor-pointer"
                 >
-                  <strong className="ft-ink" data-testid="profile-following-count">
-                    {followingCount}
-                  </strong>{" "}
-                  <span className="ft-ink-muted text-xs">Following</span>
+                  <p className="text-lg font-black leading-none ft-ink tabular-nums sm:text-xl" data-testid="profile-following-count">{followingCount}</p>
+                  <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 transition group-hover:text-[#2563EB]">Following</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setModalTab("followers")}
-                  className="hover:underline cursor-pointer tabular-nums"
+                  className="group rounded-2xl bg-slate-50 px-2 py-3 text-center ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:bg-blue-50/70 hover:ring-blue-200 cursor-pointer"
                 >
-                  <strong className="ft-ink" data-testid="profile-followers-count">
-                    {followersCount}
-                  </strong>{" "}
-                  <span className="ft-ink-muted text-xs">Followers</span>
+                  <p className="text-lg font-black leading-none ft-ink tabular-nums sm:text-xl" data-testid="profile-followers-count">{followersCount}</p>
+                  <p className="mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400 transition group-hover:text-[#2563EB]">Followers</p>
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 border-t ft-border text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setTab("posts")}
-              className={`py-3 border-b-2 cursor-pointer transition ${
-                tab === "posts"
-                  ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent ft-ink-muted"
-              }`}
-            >
-              Posts ({posts.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("shop")}
-              className={`py-3 border-b-2 cursor-pointer transition ${
-                tab === "shop"
-                  ? "border-[#2563EB] text-[#2563EB]"
-                  : "border-transparent ft-ink-muted"
-              }`}
-            >
-              Shop Items ({listings.length})
-            </button>
+          <div className="px-5 pb-5 pt-1 sm:px-6">
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1 ring-1 ring-slate-900/5">
+              <button
+                type="button"
+                onClick={() => setTab("posts")}
+                className={`rounded-full py-2.5 text-[13px] font-extrabold cursor-pointer transition ${
+                  tab === "posts"
+                    ? "bg-white text-[#2563EB] shadow-sm ring-1 ring-slate-900/5"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                Posts · {posts.length}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("shop")}
+                className={`rounded-full py-2.5 text-[13px] font-extrabold cursor-pointer transition ${
+                  tab === "shop"
+                    ? "bg-white text-[#2563EB] shadow-sm ring-1 ring-slate-900/5"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                Shop · {listings.length}
+              </button>
+            </div>
           </div>
         </section>
 

@@ -95,3 +95,12 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ===== Member Profile maturation refresh (ftv2) ===== */
+.ftv2-profile .ftv2-hero { transition: box-shadow .3s ease; }
+.ftv2-profile .ftv2-hero:hover { box-shadow: 0 34px 80px -36px rgba(15,23,42,.55); }
+.ftv2-profile button:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
+.ftv2-profile .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .ftv2-profile * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

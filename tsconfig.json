@@ -39,6 +39,9 @@
   "exclude": [
     "node_modules",
     "deliverables",
-    "public/downloads"
+    "public/downloads",
+    ".agents",
+    ".agents/**/*",
+    "neon.ts"
   ]
 }
